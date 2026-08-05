@@ -77,6 +77,22 @@ verifying the proof itself on-chain (an Ed25519 precompile over
 `inga.stake`'s evidence, or an `inga` quorum certificate), at which point
 `arbiter` and `guardian` should both DISAPPEAR rather than be narrowed.
 
+### The freeze that is still open
+
+`expireSlash` bounds any **single** proposal. It does not bound a
+**sequence**: an arbiter willing to keep re-proposing — with a fresh
+`evidenceRef` each time, which costs it nothing — can keep a bonded witness
+from exiting indefinitely, roughly `slashTimelockSeconds +
+SLASH_EXECUTION_WINDOW` per cycle. A guardian can veto each one, but only if
+it is present and willing every cycle.
+
+No arrangement of these functions closes that. Any bond that can be slashed
+can be frozen by an accusation, and the only thing that makes an accusation
+accountable is being able to **check** it — exactly what this contract
+cannot do. It is I4 seen from the other side, it resolves with the same fix,
+and until then bonding here means trusting the arbiter not to do it. That
+belongs in front of anyone deciding to bond, not in a post-mortem.
+
 `forge lint` earned its keep here: it flagged the `uint64(block.timestamp +
 slashTimelockSeconds)` cast, and chasing that turned up a real hole — with
 no upper bound on the timelock, a large enough value truncates into the

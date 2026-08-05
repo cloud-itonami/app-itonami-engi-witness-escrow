@@ -70,6 +70,25 @@ pragma solidity ^0.8.24;
 ///         quorum certificate from `inga` -- at which point `arbiter` and
 ///         `guardian` should both disappear rather than be reduced in scope.
 ///
+///         ### The freeze that is still open, stated rather than buried
+///
+///         A pending slash blocks `withdraw`, and `expireSlash` bounds any
+///         SINGLE proposal. It does not bound a SEQUENCE of them: an arbiter
+///         willing to keep proposing -- with a fresh `evidenceRef` each time,
+///         which costs it nothing -- can keep a bonded witness from exiting
+///         indefinitely, roughly `slashTimelockSeconds + SLASH_EXECUTION_WINDOW`
+///         per cycle. The guardian can veto each one, but that requires a
+///         guardian that is present and willing, every cycle.
+///
+///         This is not an oversight that a cleverer state machine closes. Any
+///         bond that can be slashed can be frozen by an accusation; the only
+///         thing that makes the accusation accountable is being able to CHECK
+///         it, which is precisely what this contract cannot do. It is
+///         therefore the same gap as I4 seen from the other side, it resolves
+///         with the same fix (on-chain verification), and until then anyone
+///         bonding here is trusting the arbiter not to do it -- which is a
+///         thing to know BEFORE bonding, not after.
+///
 ///         "Burn" still sends the slashed majority to a configured `treasury`
 ///         address, not a true burn sink -- a generic ERC20 (USDC) has no
 ///         burn function this contract can call.
@@ -403,6 +422,12 @@ contract EngiWitnessEscrow {
     ///         only the arbiter could clear it, an accusation it never intends
     ///         to execute would be an indefinite freeze -- I5 defeated through
     ///         the slashing door instead of the delay door.
+    ///
+    ///         This bounds ONE proposal, not a sequence of them. See the
+    ///         contract docstring: an arbiter willing to keep re-proposing can
+    ///         still hold a witness in indefinitely, and no arrangement of
+    ///         these functions fixes that -- only being able to check the
+    ///         proof does.
     function expireSlash(address witness) external {
         PendingSlash memory p = pendingSlash[witness];
         if (p.executableAt == 0) revert NoSlashPending();
