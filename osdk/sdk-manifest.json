@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-engi-witness-escrow-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiEngiWitnessEscrow",
+  "ontologySha256": "45adea2b9f7fa0fb2a68afe647d9be1d8f14edab4edd8fd12b0c7f1aa938c1a7",
+  "ontologyMetadataSha256": "4f8ce45658f1b3569e577c4413fc77bd82960dfaf9c90cdaf0e2adbb78d319bb",
+  "sdkTreeSha256": "d68fca213e3276d9a6f210fdbac06e333ae0c590face1aa282ba536fcc597464",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "7a47e9f9680ae4adec952b9621d30a6b85e3e4d7995036bd2fc100cf7f01fb8d"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "578ef1eaadf5e4766b7184ccbf55a31dccd07084a4a063a5475184e16d938b76"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "c8dcfb0fb87c85a0c0ece8957d9ec96fd05b01252f9765be336eac556578295a"
+    },
+    {
+      "path": "sdk/ontology/actions/detectEquivocation.ts",
+      "sha256": "8f4954a7a27c1c2821bafdd746dad79bd7f44f383fe9c51c453ab31a78c5c3d7"
+    },
+    {
+      "path": "sdk/ontology/actions/executeSlash.ts",
+      "sha256": "9665252273a7bb27cdd84e15a2a8019a37a870666c0f1ad068cfe203f963971f"
+    },
+    {
+      "path": "sdk/ontology/actions/grantWitnessRole.ts",
+      "sha256": "39e7028918281e0e13bc98b29ab3f06592fc8b5208df28f6a8274307426795a6"
+    },
+    {
+      "path": "sdk/ontology/actions/recordLivenessDrop.ts",
+      "sha256": "52edbf1376933fbff05385ca4d1ca7f6ae81ab250db86723de3fa92f3a4399f7"
+    },
+    {
+      "path": "sdk/ontology/actions/registerWitnessBond.ts",
+      "sha256": "9223d0dc07f9e7a3f0fb4e11147a2b9a7f360d07c044ba056a9353d8bfff8761"
+    },
+    {
+      "path": "sdk/ontology/actions/requestUnbond.ts",
+      "sha256": "8cac6087c5be9726d300ac7a1f36f61305a45789fe2baa32b12f689f3e6e5aa5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "50220959442df611cc4b47d6e2079b296184e7024e59990de55b5214faa46c0a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "929eb0b5eb9b6dc661e03534d7f637d8c711ba756a4fc96298c4ab438eb85515"
+    },
+    {
+      "path": "sdk/ontology/objects/ArbiterDecision.ts",
+      "sha256": "55919d3ad9c98cc3b09f128fc3fb19f67b4876899cb842b0bfaa73993af0717f"
+    },
+    {
+      "path": "sdk/ontology/objects/EquivocationEvidence.ts",
+      "sha256": "d8a07342cc02733b2d700c32bb1d40990513ba85e3c3624cc2871673bdaf56a6"
+    },
+    {
+      "path": "sdk/ontology/objects/LivenessDrop.ts",
+      "sha256": "c4d44907667b110e131a8735b22c3fbd358e1f7c432681cd410ccb7340391f1e"
+    },
+    {
+      "path": "sdk/ontology/objects/SlashDistribution.ts",
+      "sha256": "bf883658e338603dfcc3af15efd14983dbad9a1fce1ac4ce8d3a374aed9b67bb"
+    },
+    {
+      "path": "sdk/ontology/objects/WitnessBond.ts",
+      "sha256": "06b6130c394cb540431e5ae14feac5711d0f4ac8e5cc441dbefbd13e05b3b89e"
+    },
+    {
+      "path": "sdk/ontology/objects/WitnessRole.ts",
+      "sha256": "18d4eff43d06281e0ac86a013eb7c457c7844222fe48eacc210f386235e766b6"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
