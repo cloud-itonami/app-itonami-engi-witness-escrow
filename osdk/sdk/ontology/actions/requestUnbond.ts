@@ -15,19 +15,19 @@ export namespace requestUnbond {
       displayName: 'BondAmount';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    bondId: {
-      displayName: 'BondId';
+    bondedAt: {
+      displayName: 'BondedAt';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    bondTimestamp: {
-      displayName: 'BondTimestamp';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,17 +35,17 @@ export namespace requestUnbond {
       nullable: false;
       type: 'timestamp';
     };
-    distributionId: {
-      displayName: 'DistributionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,17 +59,29 @@ export namespace requestUnbond {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    minBondThreshold: {
+      displayName: 'MinBondThreshold';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'double';
     };
-    unbondAvailable: {
-      displayName: 'UnbondAvailable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    unbondAvailableAt: {
+      displayName: 'UnbondAvailableAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     unbondRequestedAt: {
       displayName: 'UnbondRequestedAt';
@@ -98,28 +110,32 @@ export namespace requestUnbond {
   };
 
   /**
-   * Initiates the unbonding delay period for a witness's bonded collateral.
+   * Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.
    */
   export interface Params {
-    readonly bondAmount: ActionParam.PrimitiveType<'integer'>;
+    readonly bondAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly bondId: ActionParam.PrimitiveType<'string'>;
+    readonly bondedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly bondTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly distributionId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly minBondThreshold: ActionParam.PrimitiveType<'double'>;
 
-    readonly unbondAvailable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly unbondAvailableAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly unbondRequestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +149,7 @@ export namespace requestUnbond {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates the unbonding delay period for a witness's bonded collateral.
+     * Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: requestUnbond.Params,
@@ -148,22 +164,24 @@ export namespace requestUnbond {
 }
 
 /**
- * Initiates the unbonding delay period for a witness's bonded collateral.
+ * Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} bondAmount
- * @param {ActionParam.PrimitiveType<"string">} bondId
- * @param {ActionParam.PrimitiveType<"timestamp">} bondTimestamp
+ * @param {ActionParam.PrimitiveType<"double">} bondAmount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [bondedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [distributionId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"boolean">} [unbondAvailable]
+ * @param {ActionParam.PrimitiveType<"double">} minBondThreshold
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [unbondAvailableAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [unbondRequestedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +190,7 @@ export namespace requestUnbond {
 export interface requestUnbond extends ActionDefinition<requestUnbond.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'requestUnbond';
-    description: "Initiates the unbonding delay period for a witness's bonded collateral.";
+    description: "Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.";
     displayName: 'Request Unbond';
     modifiedEntities: {
       WitnessBond: {

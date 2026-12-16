@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ArbiterDecision,
   EquivocationEvidence,
+  RepositoryAnchor,
   LivenessDrop,
+  SekaiShushuDomain,
   SlashDistribution,
   WitnessBond,
   WitnessRole,

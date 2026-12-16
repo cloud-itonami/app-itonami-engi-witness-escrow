@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-engi-witness-escrow")
   (:iri-base "https://itonami.cloud/ns/engi-witness-escrow#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :engi-witness-escrow/WitnessBond
     (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/bondId)
-    (:required [:engi-witness-escrow/bondId :engi-witness-escrow/witnessDid :engi-witness-escrow/bondAmount :engi-witness-escrow/bondTimestamp :engi-witness-escrow/unbondRequestedAt :engi-witness-escrow/unbondAvailable :engi-witness-escrow/isActive :engi-witness-escrow/distributionId])
-    (:invariant "A WitnessBond must have bondAmount >= minBond and isActive == true to participate in the witness market.")
-    (:meaning "governance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/bondAmount :engi-witness-escrow/minBondThreshold :engi-witness-escrow/bondedAt :engi-witness-escrow/unbondRequestedAt :engi-witness-escrow/unbondAvailableAt])
+    (:invariant "A BondedWitness must have exactly one active WitnessBond with bondAmount >= minBondThreshold and at least one active WitnessRole with isActi")
+    (:meaning "A witness operator who has posted collateral meeting or exceeding minBond and holds at least one active role assignment."))
 
   (class :engi-witness-escrow/WitnessRole
     (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/roleAssignmentId)
-    (:required [:engi-witness-escrow/roleAssignmentId :engi-witness-escrow/witnessDid :engi-witness-escrow/roleMask :engi-witness-escrow/grantedAt :engi-witness-escrow/revokedAt :engi-witness-escrow/hasOrdering :engi-witness-escrow/hasRecompute :engi-witness-escrow/bondId])
-    (:invariant "A WitnessRole's roleMask must only contain valid bits (ROLE_ORDERING | ROLE_RECOMPUTE); no other bits may be set.")
-    (:meaning "authorization"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/roleMask :engi-witness-escrow/grantedAt :engi-witness-escrow/revokedAt :engi-witness-escrow/isActive])
+    (:invariant "An EquivocationEvent must have isVerified = true and both conflictingAttestationA and conflictingAttestationB must be non-empty distinct ide")
+    (:meaning "A verified cryptographic proof that a witness produced conflicting L1 attestations within the same epoch."))
 
   (class :engi-witness-escrow/EquivocationEvidence
     (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/evidenceId)
-    (:required [:engi-witness-escrow/evidenceId :engi-witness-escrow/witnessDid :engi-witness-escrow/evidenceHash :engi-witness-escrow/detectedAt :engi-witness-escrow/isVerified :engi-witness-escrow/blockNumber :engi-witness-escrow/decisionId])
-    (:invariant "An EquivocationEvidence must have isVerified == true before any ArbiterDecision can reference it for slashing.")
-    (:meaning "integrity"))
-
-  (class :engi-witness-escrow/SlashDistribution
-    (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/distributionId)
-    (:required [:engi-witness-escrow/distributionId :engi-witness-escrow/evidenceId :engi-witness-escrow/witnessDid :engi-witness-escrow/totalSlashed :engi-witness-escrow/treasuryAmount :engi-witness-escrow/whistleblowerAmount :engi-witness-escrow/whistleblowerDid])
-    (:invariant "For any SlashDistribution, treasuryAmount + whistleblowerAmount must equal totalSlashed exactly.")
-    (:meaning "economics"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/evidenceDigest :engi-witness-escrow/conflictingAttestationA :engi-witness-escrow/conflictingAttestationB :engi-witness-escrow/detectedAt :engi-witness-escrow/isVerified])
+    (:invariant "A SlashedBond must have a corresponding ArbiterDecision with decision = 'slash' and isExecuted = true, and the SlashDistribution totalSlashe")
+    (:meaning "A witness bond that has been partially or fully reduced following an arbiter-approved equivocation ruling."))
 
   (class :engi-witness-escrow/ArbiterDecision
     (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/decisionId)
-    (:required [:engi-witness-escrow/decisionId :engi-witness-escrow/arbiterDid :engi-witness-escrow/targetWitnessDid :engi-witness-escrow/decisionType :engi-witness-escrow/isApproved :engi-witness-escrow/decidedAt :engi-witness-escrow/justificationHash])
-    (:invariant "A WitnessBond's unbondAvailable must remain false until (unbondRequestedAt + unbondingDelay) has elapsed.")
-    (:meaning "temporal"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/evidenceEntityId :engi-witness-escrow/decision :engi-witness-escrow/slashAmount :engi-witness-escrow/decidedAt :engi-witness-escrow/isExecuted])
+    (:invariant "An UnbondingRequest must have unbondRequestedAt set and unbondAvailableAt = unbondRequestedAt + unbondingDelay, with isBonded = true until t")
+    (:meaning "A pending withdrawal of collateral from an active witness bond, subject to the unbonding delay period."))
+
+  (class :engi-witness-escrow/SlashDistribution
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/totalSlashed :engi-witness-escrow/treasuryAmount :engi-witness-escrow/whistleblowerAmount :engi-witness-escrow/whistleblowerDid :engi-witness-escrow/distributedAt])
+    (:invariant "A LivenessFailure must have consecutiveMisses >= livenessThreshold and droppedAt set, with the associated WitnessBond transitioning to unbon")
+    (:meaning "A witness that has missed a threshold number of consecutive epochs and is subject to automatic removal from the active set."))
 
   (class :engi-witness-escrow/LivenessDrop
     (:extends [:kotoba/Resource])
-    (:implements [:engi-witness-escrow/DomainGovernedArtifact])
-    (:primary-key :engi-witness-escrow/livenessDropId)
-    (:required [:engi-witness-escrow/livenessDropId :engi-witness-escrow/witnessDid :engi-witness-escrow/missedEpochs :engi-witness-escrow/droppedAt :engi-witness-escrow/bondForfeited :engi-witness-escrow/forfeitedAmount :engi-witness-escrow/bondId])
-    (:invariant "No SlashDistribution may exist without a corresponding approved ArbiterDecision with decisionType == 'slash'.")
-    (:meaning "governance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-witness-escrow/entityId)
+    (:required [:engi-witness-escrow/entityId :engi-witness-escrow/witnessDid :engi-witness-escrow/missedEpoch :engi-witness-escrow/consecutiveMisses :engi-witness-escrow/droppedAt :engi-witness-escrow/bondSlashed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a witness being dropped from the active set due to liveness failure, triggering automatic unbonding per the liveness-drop function."))
 
-  (relation :engi-witness-escrow/bondAssignedRoles
+  (relation :engi-witness-escrow/bondHoldsRole
     (:from :engi-witness-escrow/WitnessBond)
     (:to :engi-witness-escrow/WitnessRole)
-    (:foreign-key :engi-witness-escrow/bondId))
+    (:foreign-key :engi-witness-escrow/entityId))
 
-  (relation :engi-witness-escrow/evidenceTriggeredSlash
+  (relation :engi-witness-escrow/evidenceSupportsDecision
     (:from :engi-witness-escrow/EquivocationEvidence)
-    (:to :engi-witness-escrow/SlashDistribution)
-    (:foreign-key :engi-witness-escrow/evidenceId))
+    (:to :engi-witness-escrow/ArbiterDecision)
+    (:foreign-key :engi-witness-escrow/entityId))
 
-  (relation :engi-witness-escrow/arbiterReviewedEvidence
+  (relation :engi-witness-escrow/decisionTriggersDistribution
     (:from :engi-witness-escrow/ArbiterDecision)
-    (:to :engi-witness-escrow/EquivocationEvidence)
-    (:foreign-key :engi-witness-escrow/decisionId))
+    (:to :engi-witness-escrow/SlashDistribution)
+    (:foreign-key :engi-witness-escrow/entityId))
 
-  (relation :engi-witness-escrow/bondSubjectToLiveness
+  (relation :engi-witness-escrow/bondAccusedByEvidence
+    (:from :engi-witness-escrow/WitnessBond)
+    (:to :engi-witness-escrow/EquivocationEvidence)
+    (:foreign-key :engi-witness-escrow/entityId))
+
+  (relation :engi-witness-escrow/bondDroppedByLiveness
     (:from :engi-witness-escrow/WitnessBond)
     (:to :engi-witness-escrow/LivenessDrop)
-    (:foreign-key :engi-witness-escrow/bondId))
+    (:foreign-key :engi-witness-escrow/entityId))
 
-  (relation :engi-witness-escrow/slashTargetedWitness
-    (:from :engi-witness-escrow/SlashDistribution)
-    (:to :engi-witness-escrow/WitnessBond)
-    (:foreign-key :engi-witness-escrow/distributionId))
+  (cross-relation :engi-witness-escrow/engiWitnessEscrowToRepositoryAnchor
+    (:from :engi-witness-escrow/WitnessBond)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :engi-witness-escrow/repositoryAnchorId))
+
+  (cross-relation :engi-witness-escrow/engiWitnessEscrowToCanonicalParent
+    (:from :engi-witness-escrow/WitnessBond)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :engi-witness-escrow/canonicalTargetId))
 
   (action :engi-witness-escrow/register-witness-bond
     (:target :engi-witness-escrow/WitnessBond)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new WitnessBond record when a witness stakes collateral meeting the minBond threshold."))
+    (:meaning "Posts a new collateral bond for a witness operator, enforcing minBond threshold and creating the initial WitnessRole assignment with default role mask."))
 
   (action :engi-witness-escrow/grant-witness-role
     (:target :engi-witness-escrow/WitnessRole)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote."))
+    (:meaning "Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance."))
 
   (action :engi-witness-escrow/detect-equivocation
     (:target :engi-witness-escrow/EquivocationEvidence)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records an equivocation detection event with cryptographic evidence hash."))
+    (:meaning "Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification."))
 
   (action :engi-witness-escrow/execute-slash
     (:target :engi-witness-escrow/SlashDistribution)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes the arbiter-approved slash, distributing funds between treasury and whistleblower."))
-
-  (action :engi-witness-escrow/request-unbond
-    (:target :engi-witness-escrow/WitnessBond)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates the unbonding delay period for a witness's bonded collateral."))
+    (:meaning "Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address."))
 
   (action :engi-witness-escrow/record-liveness-drop
     (:target :engi-witness-escrow/LivenessDrop)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a witness being dropped from the active set due to consecutive missed epochs."))
+    (:meaning "Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle."))
+
+  (action :engi-witness-escrow/request-unbond
+    (:target :engi-witness-escrow/WitnessBond)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period."))
 
 )

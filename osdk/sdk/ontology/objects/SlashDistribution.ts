@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EquivocationEvidence } from './EquivocationEvidence.js';
-import type { WitnessBond } from './WitnessBond.js';
+import type { ArbiterDecision } from './ArbiterDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,12 +17,15 @@ import type {
 
 export namespace SlashDistribution {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'distributionId'
+    | 'distributedAt'
     | 'egressPermitted'
-    | 'evidenceId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'totalSlashed'
     | 'treasuryAmount'
     | 'updatedAt'
@@ -33,11 +35,16 @@ export namespace SlashDistribution {
     | 'witnessDid';
 
   export interface Links {
-    readonly targetBond: WitnessBond.ObjectSet;
-    readonly triggeringEvidence: $SingleLinkAccessor<EquivocationEvidence>;
+    readonly triggeringDecision: $SingleLinkAccessor<ArbiterDecision>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +54,9 @@ export namespace SlashDistribution {
     /**
      *   property status: active
      *
-     *   display name: 'DistributionId'
+     *   display name: 'DistributedAt'
      */
-    readonly distributionId: $PropType['string'];
+    readonly distributedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +66,9 @@ export namespace SlashDistribution {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceId'
+     *   display name: 'EntityId'
      */
-    readonly evidenceId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,15 +84,27 @@ export namespace SlashDistribution {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'TotalSlashed'
      */
-    readonly totalSlashed: $PropType['integer'] | undefined;
+    readonly totalSlashed: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TreasuryAmount'
      */
-    readonly treasuryAmount: $PropType['integer'] | undefined;
+    readonly treasuryAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -103,7 +122,7 @@ export namespace SlashDistribution {
      *
      *   display name: 'WhistleblowerAmount'
      */
-    readonly whistleblowerAmount: $PropType['integer'] | undefined;
+    readonly whistleblowerAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +156,16 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SlashDistribution';
-  primaryKeyApiName: 'distributionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SlashDistribution.ObjectSet;
     props: SlashDistribution.Props;
     linksType: SlashDistribution.Links;
     strictProps: SlashDistribution.StrictProps;
-    requiredProps: 'distributionId';
+    requiredProps: 'entityId';
     apiName: 'SlashDistribution';
-    description: 'A record of how slashed funds are split between burn-equivalent treasury and whistleblower reward.';
+    description: "A record of how slashed collateral is split between a burn-equivalent treasury destination and a whistleblower reward, per the escrow contract's slash function.";
     displayName: 'Slash Distribution';
     icon: {
       type: 'blueprint';
@@ -155,19 +174,24 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetBond: $ObjectMetadata.Link<WitnessBond, true>;
-      triggeringEvidence: $ObjectMetadata.Link<EquivocationEvidence, false>;
+      triggeringDecision: $ObjectMetadata.Link<ArbiterDecision, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'distributionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +201,9 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DistributionId'
+       *   display name: 'DistributedAt'
        */
-      distributionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      distributedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +213,9 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceId'
+       *   display name: 'EntityId'
        */
-      evidenceId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,15 +231,27 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'TotalSlashed'
        */
-      totalSlashed: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalSlashed: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TreasuryAmount'
        */
-      treasuryAmount: $PropertyDef<'integer', 'nullable', 'single'>;
+      treasuryAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +269,7 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
        *
        *   display name: 'WhistleblowerAmount'
        */
-      whistleblowerAmount: $PropertyDef<'integer', 'nullable', 'single'>;
+      whistleblowerAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +285,7 @@ export interface SlashDistribution extends $ObjectTypeDefinition {
     };
     rid: 'ri.SlashDistribution';
     status: 'ACTIVE';
-    titleProperty: 'distributionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +295,7 @@ export const SlashDistribution = {
   type: 'object',
   apiName: 'SlashDistribution',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'distributionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SlashDistribution',

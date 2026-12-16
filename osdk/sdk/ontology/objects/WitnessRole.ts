@@ -17,16 +17,17 @@ import type {
 
 export namespace WitnessRole {
   export type PropertyKeys =
-    | 'bondId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'grantedAt'
-    | 'hasOrdering'
-    | 'hasRecompute'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'revokedAt'
-    | 'roleAssignmentId'
     | 'roleMask'
     | 'updatedAt'
     | 'validationDigest'
@@ -40,9 +41,9 @@ export namespace WitnessRole {
     /**
      *   property status: active
      *
-     *   display name: 'BondId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bondId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +56,12 @@ export namespace WitnessRole {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +83,27 @@ export namespace WitnessRole {
     /**
      *   property status: active
      *
-     *   display name: 'HasOrdering'
+     *   display name: 'IsActive'
      */
-    readonly hasOrdering: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasRecompute'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hasRecompute: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RevokedAt'
      */
     readonly revokedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RoleAssignmentId'
-     */
-    readonly roleAssignmentId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -142,16 +149,16 @@ export interface WitnessRole extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WitnessRole';
-  primaryKeyApiName: 'roleAssignmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WitnessRole.ObjectSet;
     props: WitnessRole.Props;
     linksType: WitnessRole.Links;
     strictProps: WitnessRole.StrictProps;
-    requiredProps: 'roleAssignmentId';
+    requiredProps: 'entityId';
     apiName: 'WitnessRole';
-    description: 'A bitmask-based role assignment record for a witness, governing ordering and recompute permissions.';
+    description: 'A bitmask record of operational roles granted to a witness, including ROLE_ORDERING and ROLE_RECOMPUTE per ADR-2607995000 §5 unified witness market.';
     displayName: 'Witness Role Assignment';
     icon: {
       type: 'blueprint';
@@ -160,24 +167,24 @@ export interface WitnessRole extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       bondRecord: $ObjectMetadata.Link<WitnessBond, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'roleAssignmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BondId'
+       *   display name: 'CanonicalTargetId'
        */
-      bondId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,6 +197,12 @@ export interface WitnessRole extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,27 +224,27 @@ export interface WitnessRole extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasOrdering'
+       *   display name: 'IsActive'
        */
-      hasOrdering: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasRecompute'
+       *   display name: 'OntologyVerificationState'
        */
-      hasRecompute: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RevokedAt'
        */
       revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RoleAssignmentId'
-       */
-      roleAssignmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +272,7 @@ export interface WitnessRole extends $ObjectTypeDefinition {
     };
     rid: 'ri.WitnessRole';
     status: 'ACTIVE';
-    titleProperty: 'roleAssignmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +282,7 @@ export const WitnessRole = {
   type: 'object',
   apiName: 'WitnessRole',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'roleAssignmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WitnessRole',

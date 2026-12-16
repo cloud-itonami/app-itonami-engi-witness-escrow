@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace grantWitnessRole {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bondId: {
-      displayName: 'BondId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -28,6 +28,12 @@ export namespace grantWitnessRole {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,29 +53,29 @@ export namespace grantWitnessRole {
       nullable: false;
       type: 'timestamp';
     };
-    hasOrdering: {
-      displayName: 'HasOrdering';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    hasRecompute: {
-      displayName: 'HasRecompute';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     revokedAt: {
       displayName: 'RevokedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    roleAssignmentId: {
-      displayName: 'RoleAssignmentId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     roleMask: {
       displayName: 'RoleMask';
@@ -98,14 +104,16 @@ export namespace grantWitnessRole {
   };
 
   /**
-   * Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.
+   * Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.
    */
   export interface Params {
-    readonly bondId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -113,13 +121,13 @@ export namespace grantWitnessRole {
 
     readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly hasOrdering?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly hasRecompute?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly roleAssignmentId: ActionParam.PrimitiveType<'string'>;
 
     readonly roleMask: ActionParam.PrimitiveType<'integer'>;
 
@@ -133,7 +141,7 @@ export namespace grantWitnessRole {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.
+     * Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: grantWitnessRole.Params,
@@ -148,22 +156,23 @@ export namespace grantWitnessRole {
 }
 
 /**
- * Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.
+ * Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bondId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [hasOrdering]
- * @param {ActionParam.PrimitiveType<"boolean">} [hasRecompute]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
- * @param {ActionParam.PrimitiveType<"string">} roleAssignmentId
  * @param {ActionParam.PrimitiveType<"integer">} roleMask
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +181,7 @@ export namespace grantWitnessRole {
 export interface grantWitnessRole extends ActionDefinition<grantWitnessRole.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'grantWitnessRole';
-    description: 'Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.';
+    description: 'Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.';
     displayName: 'Grant Witness Role';
     modifiedEntities: {
       WitnessRole: {

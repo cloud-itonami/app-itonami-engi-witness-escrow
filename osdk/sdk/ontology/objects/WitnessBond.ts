@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WitnessRole } from './WitnessRole.js';
+import type { EquivocationEvidence } from './EquivocationEvidence.js';
 import type { LivenessDrop } from './LivenessDrop.js';
-import type { SlashDistribution } from './SlashDistribution.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,24 +22,28 @@ import type {
 export namespace WitnessBond {
   export type PropertyKeys =
     | 'bondAmount'
-    | 'bondId'
-    | 'bondTimestamp'
+    | 'bondedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'distributionId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'unbondAvailable'
+    | 'minBondThreshold'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'unbondAvailableAt'
     | 'unbondRequestedAt'
     | 'updatedAt'
     | 'validationDigest'
     | 'witnessDid';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly evidenceRecords: EquivocationEvidence.ObjectSet;
     readonly livenessDrops: LivenessDrop.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly roleAssignments: WitnessRole.ObjectSet;
-    readonly slashDistributions: $SingleLinkAccessor<SlashDistribution>;
   }
 
   export interface Props {
@@ -46,19 +52,19 @@ export namespace WitnessBond {
      *
      *   display name: 'BondAmount'
      */
-    readonly bondAmount: $PropType['integer'] | undefined;
+    readonly bondAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BondId'
+     *   display name: 'BondedAt'
      */
-    readonly bondId: $PropType['string'];
+    readonly bondedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BondTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bondTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +74,15 @@ export namespace WitnessBond {
     /**
      *   property status: active
      *
-     *   display name: 'DistributionId'
-     */
-    readonly distributionId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -92,15 +98,27 @@ export namespace WitnessBond {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MinBondThreshold'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly minBondThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnbondAvailable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly unbondAvailable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnbondAvailableAt'
+     */
+    readonly unbondAvailableAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -146,16 +164,16 @@ export interface WitnessBond extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WitnessBond';
-  primaryKeyApiName: 'bondId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WitnessBond.ObjectSet;
     props: WitnessBond.Props;
     linksType: WitnessBond.Links;
     strictProps: WitnessBond.StrictProps;
-    requiredProps: 'bondId';
+    requiredProps: 'entityId';
     apiName: 'WitnessBond';
-    description: "An on-chain bond record representing a witness's staked collateral in the escrow contract.";
+    description: 'An on-chain collateral bond posted by a witness operator to participate in engi/L1 consensus. Bonds must meet or exceed minBond and are subject to an unbonding delay before withdra';
     displayName: 'Witness Bond';
     icon: {
       type: 'blueprint';
@@ -164,18 +182,20 @@ export interface WitnessBond extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      evidenceRecords: $ObjectMetadata.Link<EquivocationEvidence, true>;
       livenessDrops: $ObjectMetadata.Link<LivenessDrop, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       roleAssignments: $ObjectMetadata.Link<WitnessRole, true>;
-      slashDistributions: $ObjectMetadata.Link<SlashDistribution, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'bondId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -183,19 +203,19 @@ export interface WitnessBond extends $ObjectTypeDefinition {
        *
        *   display name: 'BondAmount'
        */
-      bondAmount: $PropertyDef<'integer', 'nullable', 'single'>;
+      bondAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BondId'
+       *   display name: 'BondedAt'
        */
-      bondId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      bondedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BondTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      bondTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +225,15 @@ export interface WitnessBond extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DistributionId'
-       */
-      distributionId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,15 +249,27 @@ export interface WitnessBond extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MinBondThreshold'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      minBondThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnbondAvailable'
+       *   display name: 'OntologyVerificationState'
        */
-      unbondAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnbondAvailableAt'
+       */
+      unbondAvailableAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,7 +297,7 @@ export interface WitnessBond extends $ObjectTypeDefinition {
     };
     rid: 'ri.WitnessBond';
     status: 'ACTIVE';
-    titleProperty: 'bondId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +307,7 @@ export const WitnessBond = {
   type: 'object',
   apiName: 'WitnessBond',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'bondId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WitnessBond',

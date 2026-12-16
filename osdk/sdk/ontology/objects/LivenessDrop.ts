@@ -17,37 +17,45 @@ import type {
 
 export namespace LivenessDrop {
   export type PropertyKeys =
-    | 'bondForfeited'
-    | 'bondId'
+    | 'bondSlashed'
+    | 'canonicalTargetId'
+    | 'consecutiveMisses'
     | 'createdAt'
     | 'droppedAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'forfeitedAmount'
     | 'governanceStatus'
-    | 'livenessDropId'
-    | 'missedEpochs'
+    | 'missedEpoch'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'witnessDid';
 
   export interface Links {
-    readonly bondRecord: $SingleLinkAccessor<WitnessBond>;
+    readonly droppedBond: $SingleLinkAccessor<WitnessBond>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BondForfeited'
+     *   display name: 'BondSlashed'
      */
-    readonly bondForfeited: $PropType['boolean'] | undefined;
+    readonly bondSlashed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BondId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bondId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsecutiveMisses'
+     */
+    readonly consecutiveMisses: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +77,15 @@ export namespace LivenessDrop {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ForfeitedAmount'
+     *   display name: 'ExecutionMode'
      */
-    readonly forfeitedAmount: $PropType['integer'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +95,21 @@ export namespace LivenessDrop {
     /**
      *   property status: active
      *
-     *   display name: 'LivenessDropId'
+     *   display name: 'MissedEpoch'
      */
-    readonly livenessDropId: $PropType['string'];
+    readonly missedEpoch: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MissedEpochs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly missedEpochs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface LivenessDrop extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LivenessDrop';
-  primaryKeyApiName: 'livenessDropId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LivenessDrop.ObjectSet;
     props: LivenessDrop.Props;
     linksType: LivenessDrop.Links;
     strictProps: LivenessDrop.StrictProps;
-    requiredProps: 'livenessDropId';
+    requiredProps: 'entityId';
     apiName: 'LivenessDrop';
-    description: 'A record of a witness being dropped from the active set due to liveness failure.';
+    description: 'A record of a witness being dropped from the active set due to liveness failure, triggering automatic unbonding per the liveness-drop function.';
     displayName: 'Liveness Drop';
     icon: {
       type: 'blueprint';
@@ -153,30 +167,36 @@ export interface LivenessDrop extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bondRecord: $ObjectMetadata.Link<WitnessBond, false>;
+      droppedBond: $ObjectMetadata.Link<WitnessBond, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'livenessDropId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BondForfeited'
+       *   display name: 'BondSlashed'
        */
-      bondForfeited: $PropertyDef<'boolean', 'nullable', 'single'>;
+      bondSlashed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BondId'
+       *   display name: 'CanonicalTargetId'
        */
-      bondId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsecutiveMisses'
+       */
+      consecutiveMisses: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +218,15 @@ export interface LivenessDrop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ForfeitedAmount'
+       *   display name: 'ExecutionMode'
        */
-      forfeitedAmount: $PropertyDef<'integer', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +236,21 @@ export interface LivenessDrop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LivenessDropId'
+       *   display name: 'MissedEpoch'
        */
-      livenessDropId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      missedEpoch: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MissedEpochs'
+       *   display name: 'OntologyVerificationState'
        */
-      missedEpochs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface LivenessDrop extends $ObjectTypeDefinition {
     };
     rid: 'ri.LivenessDrop';
     status: 'ACTIVE';
-    titleProperty: 'livenessDropId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const LivenessDrop = {
   type: 'object',
   apiName: 'LivenessDrop',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'livenessDropId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LivenessDrop',
