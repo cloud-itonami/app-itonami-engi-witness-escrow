@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordLivenessDrop {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bondForfeited: {
-      displayName: 'BondForfeited';
+    bondSlashed: {
+      displayName: 'BondSlashed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    bondId: {
-      displayName: 'BondId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    consecutiveMisses: {
+      displayName: 'ConsecutiveMisses';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -32,7 +38,7 @@ export namespace recordLivenessDrop {
     droppedAt: {
       displayName: 'DroppedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -41,17 +47,17 @@ export namespace recordLivenessDrop {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    forfeitedAmount: {
-      displayName: 'ForfeitedAmount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,17 +65,23 @@ export namespace recordLivenessDrop {
       nullable: false;
       type: 'string';
     };
-    livenessDropId: {
-      displayName: 'LivenessDropId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    missedEpochs: {
-      displayName: 'MissedEpochs';
+    missedEpoch: {
+      displayName: 'MissedEpoch';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,28 +104,32 @@ export namespace recordLivenessDrop {
   };
 
   /**
-   * Records a witness being dropped from the active set due to consecutive missed epochs.
+   * Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.
    */
   export interface Params {
-    readonly bondForfeited?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly bondSlashed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly bondId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly consecutiveMisses: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly droppedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly droppedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly forfeitedAmount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly livenessDropId: ActionParam.PrimitiveType<'string'>;
+    readonly missedEpoch: ActionParam.PrimitiveType<'integer'>;
 
-    readonly missedEpochs: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace recordLivenessDrop {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a witness being dropped from the active set due to consecutive missed epochs.
+     * Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordLivenessDrop.Params,
@@ -140,22 +156,24 @@ export namespace recordLivenessDrop {
 }
 
 /**
- * Records a witness being dropped from the active set due to consecutive missed epochs.
+ * Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [bondForfeited]
- * @param {ActionParam.PrimitiveType<"string">} [bondId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [bondSlashed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} consecutiveMisses
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} droppedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [droppedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [forfeitedAmount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} livenessDropId
- * @param {ActionParam.PrimitiveType<"integer">} missedEpochs
+ * @param {ActionParam.PrimitiveType<"integer">} missedEpoch
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} witnessDid
@@ -163,7 +181,7 @@ export namespace recordLivenessDrop {
 export interface recordLivenessDrop extends ActionDefinition<recordLivenessDrop.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordLivenessDrop';
-    description: 'Records a witness being dropped from the active set due to consecutive missed epochs.';
+    description: 'Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.';
     displayName: 'Record Liveness Drop';
     modifiedEntities: {
       LivenessDrop: {

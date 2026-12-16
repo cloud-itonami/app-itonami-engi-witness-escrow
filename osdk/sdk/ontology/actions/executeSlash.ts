@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeSlash {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    distributionId: {
-      displayName: 'DistributionId';
+    distributedAt: {
+      displayName: 'DistributedAt';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -29,8 +35,8 @@ export namespace executeSlash {
       nullable: false;
       type: 'boolean';
     };
-    evidenceId: {
-      displayName: 'EvidenceId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,17 +53,29 @@ export namespace executeSlash {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     totalSlashed: {
       displayName: 'TotalSlashed';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     treasuryAmount: {
       displayName: 'TreasuryAmount';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -75,7 +93,7 @@ export namespace executeSlash {
       displayName: 'WhistleblowerAmount';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'double';
     };
     whistleblowerDid: {
       displayName: 'WhistleblowerDid';
@@ -92,30 +110,36 @@ export namespace executeSlash {
   };
 
   /**
-   * Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.
+   * Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly distributionId: ActionParam.PrimitiveType<'string'>;
+    readonly distributedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly totalSlashed: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly treasuryAmount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalSlashed: ActionParam.PrimitiveType<'double'>;
+
+    readonly treasuryAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly whistleblowerAmount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly whistleblowerAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly whistleblowerDid?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -125,7 +149,7 @@ export namespace executeSlash {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.
+     * Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeSlash.Params,
@@ -140,30 +164,33 @@ export namespace executeSlash {
 }
 
 /**
- * Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.
+ * Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} distributionId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [distributedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} evidenceId
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} totalSlashed
- * @param {ActionParam.PrimitiveType<"integer">} [treasuryAmount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} totalSlashed
+ * @param {ActionParam.PrimitiveType<"double">} treasuryAmount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [whistleblowerAmount]
+ * @param {ActionParam.PrimitiveType<"double">} [whistleblowerAmount]
  * @param {ActionParam.PrimitiveType<"string">} [whistleblowerDid]
  * @param {ActionParam.PrimitiveType<"string">} witnessDid
  */
 export interface executeSlash extends ActionDefinition<executeSlash.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeSlash';
-    description: 'Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.';
+    description: 'Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.';
     displayName: 'Execute Slash';
     modifiedEntities: {
       SlashDistribution: {

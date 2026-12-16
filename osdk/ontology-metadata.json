@@ -2,7 +2,7 @@
   "actionTypes": {
     "detect-equivocation": {
       "apiName": "detect-equivocation",
-      "description": "Records an equivocation detection event with cryptographic evidence hash.",
+      "description": "Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.",
       "displayName": "Detect Equivocation",
       "operations": [
         {
@@ -11,12 +11,30 @@
         }
       ],
       "parameters": {
-        "blockNumber": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BlockNumber",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conflictingAttestationA": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConflictingAttestationA",
+          "required": true,
+          "typeClasses": []
+        },
+        "conflictingAttestationB": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConflictingAttestationB",
           "required": false,
           "typeClasses": []
         },
@@ -29,22 +47,13 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DecisionId",
-          "required": false,
-          "typeClasses": []
-        },
         "detectedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "DetectedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -56,21 +65,21 @@
           "required": true,
           "typeClasses": []
         },
-        "evidenceHash": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EvidenceHash",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
-        "evidenceId": {
+        "evidenceDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EvidenceId",
+          "displayName": "EvidenceDigest",
           "required": true,
           "typeClasses": []
         },
@@ -145,6 +154,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -178,7 +205,7 @@
     },
     "execute-slash": {
       "apiName": "execute-slash",
-      "description": "Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.",
+      "description": "Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.",
       "displayName": "Execute Slash",
       "operations": [
         {
@@ -187,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -196,13 +232,13 @@
           "required": true,
           "typeClasses": []
         },
-        "distributionId": {
+        "distributedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "DistributionId",
-          "required": true,
+          "displayName": "DistributedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -214,12 +250,12 @@
           "required": true,
           "typeClasses": []
         },
-        "evidenceId": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EvidenceId",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -285,9 +321,27 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "totalSlashed": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "TotalSlashed",
@@ -296,11 +350,11 @@
         },
         "treasuryAmount": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "TreasuryAmount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -323,7 +377,7 @@
         },
         "whistleblowerAmount": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "WhistleblowerAmount",
@@ -354,7 +408,7 @@
     },
     "grant-witness-role": {
       "apiName": "grant-witness-role",
-      "description": "Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.",
+      "description": "Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.",
       "displayName": "Grant Witness Role",
       "operations": [
         {
@@ -363,12 +417,12 @@
         }
       ],
       "parameters": {
-        "bondId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BondId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -387,6 +441,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,21 +524,30 @@
           "required": true,
           "typeClasses": []
         },
-        "hasOrdering": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasOrdering",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "hasRecompute": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "HasRecompute",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -486,15 +558,6 @@
           "description": "",
           "displayName": "RevokedAt",
           "required": false,
-          "typeClasses": []
-        },
-        "roleAssignmentId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RoleAssignmentId",
-          "required": true,
           "typeClasses": []
         },
         "roleMask": {
@@ -539,7 +602,7 @@
     },
     "record-liveness-drop": {
       "apiName": "record-liveness-drop",
-      "description": "Records a witness being dropped from the active set due to consecutive missed epochs.",
+      "description": "Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.",
       "displayName": "Record Liveness Drop",
       "operations": [
         {
@@ -548,22 +611,31 @@
         }
       ],
       "parameters": {
-        "bondForfeited": {
+        "bondSlashed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "BondForfeited",
+          "displayName": "BondSlashed",
           "required": false,
           "typeClasses": []
         },
-        "bondId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BondId",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "consecutiveMisses": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ConsecutiveMisses",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -581,7 +653,7 @@
           },
           "description": "",
           "displayName": "DroppedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -590,6 +662,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -619,15 +700,6 @@
               }
             }
           }
-        },
-        "forfeitedAmount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ForfeitedAmount",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -664,22 +736,31 @@
             }
           }
         },
-        "livenessDropId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LivenessDropId",
-          "required": true,
-          "typeClasses": []
-        },
-        "missedEpochs": {
+        "missedEpoch": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "MissedEpochs",
+          "displayName": "MissedEpoch",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -715,7 +796,7 @@
     },
     "register-witness-bond": {
       "apiName": "register-witness-bond",
-      "description": "Creates a new WitnessBond record when a witness stakes collateral meeting the minBond threshold.",
+      "description": "Posts a new collateral bond for a witness operator, enforcing minBond threshold and creating the initial WitnessRole assignment with default role mask.",
       "displayName": "Register Witness Bond",
       "operations": [
         {
@@ -726,29 +807,29 @@
       "parameters": {
         "bondAmount": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "BondAmount",
           "required": true,
           "typeClasses": []
         },
-        "bondId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BondId",
-          "required": true,
-          "typeClasses": []
-        },
-        "bondTimestamp": {
+        "bondedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BondTimestamp",
-          "required": true,
+          "displayName": "BondedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -760,21 +841,21 @@
           "required": true,
           "typeClasses": []
         },
-        "distributionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DistributionId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -840,21 +921,39 @@
             }
           }
         },
-        "isActive": {
+        "minBondThreshold": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "MinBondThreshold",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "unbondAvailable": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "UnbondAvailable",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "unbondAvailableAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UnbondAvailableAt",
           "required": false,
           "typeClasses": []
         },
@@ -900,7 +999,7 @@
     },
     "request-unbond": {
       "apiName": "request-unbond",
-      "description": "Initiates the unbonding delay period for a witness's bonded collateral.",
+      "description": "Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.",
       "displayName": "Request Unbond",
       "operations": [
         {
@@ -911,29 +1010,29 @@
       "parameters": {
         "bondAmount": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "BondAmount",
           "required": true,
           "typeClasses": []
         },
-        "bondId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BondId",
-          "required": true,
-          "typeClasses": []
-        },
-        "bondTimestamp": {
+        "bondedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BondTimestamp",
-          "required": true,
+          "displayName": "BondedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -945,21 +1044,21 @@
           "required": true,
           "typeClasses": []
         },
-        "distributionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DistributionId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -1025,21 +1124,39 @@
             }
           }
         },
-        "isActive": {
+        "minBondThreshold": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "MinBondThreshold",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "unbondAvailable": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "UnbondAvailable",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "unbondAvailableAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UnbondAvailableAt",
           "required": false,
           "typeClasses": []
         },
@@ -1086,117 +1203,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-engi-witness-escrow under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ArbiterDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1205,11 +1314,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "reviewedEvidences",
-          "cardinality": "MANY",
-          "displayName": "reviewedEvidences",
-          "linkTypeRid": "ri.ArbiterDecision.arbiter-reviewed-evidence.EquivocationEvidence",
+          "apiName": "supportingEvidence",
+          "cardinality": "ONE",
+          "displayName": "supportingEvidence",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EquivocationEvidence.evidence-supports-decision.ArbiterDecision",
           "objectTypeApiName": "EquivocationEvidence",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "distributions",
+          "cardinality": "MANY",
+          "displayName": "distributions",
+          "linkTypeRid": "ri.ArbiterDecision.decision-triggers-distribution.SlashDistribution",
+          "objectTypeApiName": "SlashDistribution",
           "status": "ACTIVE"
         }
       ],
@@ -1217,7 +1335,7 @@
         "aliases": [],
         "apiName": "ArbiterDecision",
         "datasources": [],
-        "description": "An arbiter-gated decision record authorizing or denying a slash or liveness-drop action.",
+        "description": "An arbiter-gated ruling on whether to execute slashing against a witness bond, per the ADR-2607994000 arbiter-gated equivocation slashing flow.",
         "displayName": "Arbiter Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1225,14 +1343,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "decisionId",
+        "primaryKey": "entityId",
         "properties": {
-          "arbiterDid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArbiterDid",
-            "rid": "ri.ArbiterDecision.arbiterDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArbiterDecision.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1263,24 +1381,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionId": {
+          "decision": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionId",
-            "rid": "ri.ArbiterDecision.decisionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decisionType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DecisionType",
-            "rid": "ri.ArbiterDecision.decisionType",
+            "displayName": "Decision",
+            "rid": "ri.ArbiterDecision.decision",
             "status": {
               "type": "active"
             },
@@ -1293,6 +1399,30 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ArbiterDecision.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ArbiterDecision.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceEntityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceEntityId",
+            "rid": "ri.ArbiterDecision.evidenceEntityId",
             "status": {
               "type": "active"
             },
@@ -1323,36 +1453,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
+          "isExecuted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsApproved",
-            "rid": "ri.ArbiterDecision.isApproved",
+            "displayName": "IsExecuted",
+            "rid": "ri.ArbiterDecision.isExecuted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "justificationHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JustificationHash",
-            "rid": "ri.ArbiterDecision.justificationHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArbiterDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetWitnessDid": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetWitnessDid",
-            "rid": "ri.ArbiterDecision.targetWitnessDid",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArbiterDecision.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "slashAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SlashAmount",
+            "rid": "ri.ArbiterDecision.slashAmount",
             "status": {
               "type": "active"
             },
@@ -1382,18 +1524,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "witnessDid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WitnessDid",
+            "rid": "ri.ArbiterDecision.witnessDid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ArbiterDecision",
         "status": "ACTIVE",
-        "titleProperty": "decisionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "EquivocationEvidence": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1402,20 +1556,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "slashDistributions",
+          "apiName": "decisions",
           "cardinality": "MANY",
-          "displayName": "slashDistributions",
-          "linkTypeRid": "ri.EquivocationEvidence.evidence-triggered-slash.SlashDistribution",
-          "objectTypeApiName": "SlashDistribution",
+          "displayName": "decisions",
+          "linkTypeRid": "ri.EquivocationEvidence.evidence-supports-decision.ArbiterDecision",
+          "objectTypeApiName": "ArbiterDecision",
           "status": "ACTIVE"
         },
         {
-          "apiName": "reviewingDecision",
+          "apiName": "accusedBond",
           "cardinality": "ONE",
-          "displayName": "reviewingDecision",
-          "foreignKeyPropertyApiName": "decisionId",
-          "linkTypeRid": "ri.ArbiterDecision.arbiter-reviewed-evidence.EquivocationEvidence",
-          "objectTypeApiName": "ArbiterDecision",
+          "displayName": "accusedBond",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WitnessBond.bond-accused-by-evidence.EquivocationEvidence",
+          "objectTypeApiName": "WitnessBond",
           "status": "ACTIVE"
         }
       ],
@@ -1423,7 +1577,7 @@
         "aliases": [],
         "apiName": "EquivocationEvidence",
         "datasources": [],
-        "description": "An on-chain record of detected equivocation by a witness, including signed conflicting attestations.",
+        "description": "A cryptographic proof of witness equivocation (conflicting L1 attestations) detected via detect-equivocation or verify-equivocation-evidence.",
         "displayName": "Equivocation Evidence",
         "icon": {
           "color": "#2D72D2",
@@ -1431,14 +1585,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "evidenceId",
+        "primaryKey": "entityId",
         "properties": {
-          "blockNumber": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BlockNumber",
-            "rid": "ri.EquivocationEvidence.blockNumber",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EquivocationEvidence.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conflictingAttestationA": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConflictingAttestationA",
+            "rid": "ri.EquivocationEvidence.conflictingAttestationA",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conflictingAttestationB": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConflictingAttestationB",
+            "rid": "ri.EquivocationEvidence.conflictingAttestationB",
             "status": {
               "type": "active"
             },
@@ -1451,18 +1629,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.EquivocationEvidence.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decisionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DecisionId",
-            "rid": "ri.EquivocationEvidence.decisionId",
             "status": {
               "type": "active"
             },
@@ -1493,24 +1659,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evidenceHash": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EvidenceHash",
-            "rid": "ri.EquivocationEvidence.evidenceHash",
+            "displayName": "EntityId",
+            "rid": "ri.EquivocationEvidence.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evidenceId": {
+          "evidenceDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EvidenceId",
-            "rid": "ri.EquivocationEvidence.evidenceId",
+            "displayName": "EvidenceDigest",
+            "rid": "ri.EquivocationEvidence.evidenceDigest",
             "status": {
               "type": "active"
             },
@@ -1547,6 +1713,30 @@
             },
             "displayName": "IsVerified",
             "rid": "ri.EquivocationEvidence.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EquivocationEvidence.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EquivocationEvidence.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1592,14 +1782,14 @@
         },
         "rid": "ri.EquivocationEvidence",
         "status": "ACTIVE",
-        "titleProperty": "evidenceId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "LivenessDrop": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1608,11 +1798,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "bondRecord",
+          "apiName": "droppedBond",
           "cardinality": "ONE",
-          "displayName": "bondRecord",
-          "foreignKeyPropertyApiName": "bondId",
-          "linkTypeRid": "ri.WitnessBond.bond-subject-to-liveness.LivenessDrop",
+          "displayName": "droppedBond",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WitnessBond.bond-dropped-by-liveness.LivenessDrop",
           "objectTypeApiName": "WitnessBond",
           "status": "ACTIVE"
         }
@@ -1621,7 +1811,7 @@
         "aliases": [],
         "apiName": "LivenessDrop",
         "datasources": [],
-        "description": "A record of a witness being dropped from the active set due to liveness failure.",
+        "description": "A record of a witness being dropped from the active set due to liveness failure, triggering automatic unbonding per the liveness-drop function.",
         "displayName": "Liveness Drop",
         "icon": {
           "color": "#2D72D2",
@@ -1629,26 +1819,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "livenessDropId",
+        "primaryKey": "entityId",
         "properties": {
-          "bondForfeited": {
+          "bondSlashed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "BondForfeited",
-            "rid": "ri.LivenessDrop.bondForfeited",
+            "displayName": "BondSlashed",
+            "rid": "ri.LivenessDrop.bondSlashed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bondId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BondId",
-            "rid": "ri.LivenessDrop.bondId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LivenessDrop.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "consecutiveMisses": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ConsecutiveMisses",
+            "rid": "ri.LivenessDrop.consecutiveMisses",
             "status": {
               "type": "active"
             },
@@ -1691,24 +1893,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.LivenessDrop.executionMode",
+            "displayName": "EntityId",
+            "rid": "ri.LivenessDrop.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "forfeitedAmount": {
+          "executionMode": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ForfeitedAmount",
-            "rid": "ri.LivenessDrop.forfeitedAmount",
+            "displayName": "ExecutionMode",
+            "rid": "ri.LivenessDrop.executionMode",
             "status": {
               "type": "active"
             },
@@ -1727,24 +1929,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "livenessDropId": {
+          "missedEpoch": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "LivenessDropId",
-            "rid": "ri.LivenessDrop.livenessDropId",
+            "displayName": "MissedEpoch",
+            "rid": "ri.LivenessDrop.missedEpoch",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "missedEpochs": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "MissedEpochs",
-            "rid": "ri.LivenessDrop.missedEpochs",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LivenessDrop.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LivenessDrop.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1790,14 +2004,14 @@
         },
         "rid": "ri.LivenessDrop",
         "status": "ACTIVE",
-        "titleProperty": "livenessDropId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SlashDistribution": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1806,20 +2020,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "triggeringEvidence",
+          "apiName": "triggeringDecision",
           "cardinality": "ONE",
-          "displayName": "triggeringEvidence",
-          "foreignKeyPropertyApiName": "evidenceId",
-          "linkTypeRid": "ri.EquivocationEvidence.evidence-triggered-slash.SlashDistribution",
-          "objectTypeApiName": "EquivocationEvidence",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "targetBond",
-          "cardinality": "MANY",
-          "displayName": "targetBond",
-          "linkTypeRid": "ri.SlashDistribution.slash-targeted-witness.WitnessBond",
-          "objectTypeApiName": "WitnessBond",
+          "displayName": "triggeringDecision",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ArbiterDecision.decision-triggers-distribution.SlashDistribution",
+          "objectTypeApiName": "ArbiterDecision",
           "status": "ACTIVE"
         }
       ],
@@ -1827,7 +2033,7 @@
         "aliases": [],
         "apiName": "SlashDistribution",
         "datasources": [],
-        "description": "A record of how slashed funds are split between burn-equivalent treasury and whistleblower reward.",
+        "description": "A record of how slashed collateral is split between a burn-equivalent treasury destination and a whistleblower reward, per the escrow contract's slash function.",
         "displayName": "Slash Distribution",
         "icon": {
           "color": "#2D72D2",
@@ -1835,8 +2041,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "distributionId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SlashDistribution.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1849,12 +2067,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "distributionId": {
+          "distributedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DistributionId",
-            "rid": "ri.SlashDistribution.distributionId",
+            "displayName": "DistributedAt",
+            "rid": "ri.SlashDistribution.distributedAt",
             "status": {
               "type": "active"
             },
@@ -1873,12 +2091,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evidenceId": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EvidenceId",
-            "rid": "ri.SlashDistribution.evidenceId",
+            "displayName": "EntityId",
+            "rid": "ri.SlashDistribution.entityId",
             "status": {
               "type": "active"
             },
@@ -1909,9 +2127,33 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SlashDistribution.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SlashDistribution.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "totalSlashed": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "TotalSlashed",
             "rid": "ri.SlashDistribution.totalSlashed",
@@ -1923,7 +2165,7 @@
           },
           "treasuryAmount": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "TreasuryAmount",
             "rid": "ri.SlashDistribution.treasuryAmount",
@@ -1959,7 +2201,7 @@
           },
           "whistleblowerAmount": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "WhistleblowerAmount",
             "rid": "ri.SlashDistribution.whistleblowerAmount",
@@ -1996,14 +2238,14 @@
         },
         "rid": "ri.SlashDistribution",
         "status": "ACTIVE",
-        "titleProperty": "distributionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "WitnessBond": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2015,25 +2257,42 @@
           "apiName": "roleAssignments",
           "cardinality": "MANY",
           "displayName": "roleAssignments",
-          "linkTypeRid": "ri.WitnessBond.bond-assigned-roles.WitnessRole",
+          "linkTypeRid": "ri.WitnessBond.bond-holds-role.WitnessRole",
           "objectTypeApiName": "WitnessRole",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evidenceRecords",
+          "cardinality": "MANY",
+          "displayName": "evidenceRecords",
+          "linkTypeRid": "ri.WitnessBond.bond-accused-by-evidence.EquivocationEvidence",
+          "objectTypeApiName": "EquivocationEvidence",
           "status": "ACTIVE"
         },
         {
           "apiName": "livenessDrops",
           "cardinality": "MANY",
           "displayName": "livenessDrops",
-          "linkTypeRid": "ri.WitnessBond.bond-subject-to-liveness.LivenessDrop",
+          "linkTypeRid": "ri.WitnessBond.bond-dropped-by-liveness.LivenessDrop",
           "objectTypeApiName": "LivenessDrop",
           "status": "ACTIVE"
         },
         {
-          "apiName": "slashDistributions",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "slashDistributions",
-          "foreignKeyPropertyApiName": "distributionId",
-          "linkTypeRid": "ri.SlashDistribution.slash-targeted-witness.WitnessBond",
-          "objectTypeApiName": "SlashDistribution",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-witness-escrow-to-repository-anchor.WitnessBond",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-witness-escrow-to-canonical-parent.WitnessBond",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -2041,7 +2300,7 @@
         "aliases": [],
         "apiName": "WitnessBond",
         "datasources": [],
-        "description": "An on-chain bond record representing a witness's staked collateral in the escrow contract.",
+        "description": "An on-chain collateral bond posted by a witness operator to participate in engi/L1 consensus. Bonds must meet or exceed minBond and are subject to an unbonding delay before withdra",
         "displayName": "Witness Bond",
         "icon": {
           "color": "#2D72D2",
@@ -2049,11 +2308,11 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "bondId",
+        "primaryKey": "entityId",
         "properties": {
           "bondAmount": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "BondAmount",
             "rid": "ri.WitnessBond.bondAmount",
@@ -2063,24 +2322,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bondId": {
+          "bondedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "BondId",
-            "rid": "ri.WitnessBond.bondId",
+            "displayName": "BondedAt",
+            "rid": "ri.WitnessBond.bondedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bondTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BondTimestamp",
-            "rid": "ri.WitnessBond.bondTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WitnessBond.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2099,24 +2358,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "distributionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DistributionId",
-            "rid": "ri.WitnessBond.distributionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.WitnessBond.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.WitnessBond.entityId",
             "status": {
               "type": "active"
             },
@@ -2147,24 +2406,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "minBondThreshold": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsActive",
-            "rid": "ri.WitnessBond.isActive",
+            "displayName": "MinBondThreshold",
+            "rid": "ri.WitnessBond.minBondThreshold",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "unbondAvailable": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "UnbondAvailable",
-            "rid": "ri.WitnessBond.unbondAvailable",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WitnessBond.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WitnessBond.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unbondAvailableAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UnbondAvailableAt",
+            "rid": "ri.WitnessBond.unbondAvailableAt",
             "status": {
               "type": "active"
             },
@@ -2222,14 +2505,14 @@
         },
         "rid": "ri.WitnessBond",
         "status": "ACTIVE",
-        "titleProperty": "bondId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "WitnessRole": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2241,8 +2524,8 @@
           "apiName": "bondRecord",
           "cardinality": "ONE",
           "displayName": "bondRecord",
-          "foreignKeyPropertyApiName": "bondId",
-          "linkTypeRid": "ri.WitnessBond.bond-assigned-roles.WitnessRole",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WitnessBond.bond-holds-role.WitnessRole",
           "objectTypeApiName": "WitnessBond",
           "status": "ACTIVE"
         }
@@ -2251,7 +2534,7 @@
         "aliases": [],
         "apiName": "WitnessRole",
         "datasources": [],
-        "description": "A bitmask-based role assignment record for a witness, governing ordering and recompute permissions.",
+        "description": "A bitmask record of operational roles granted to a witness, including ROLE_ORDERING and ROLE_RECOMPUTE per ADR-2607995000 §5 unified witness market.",
         "displayName": "Witness Role Assignment",
         "icon": {
           "color": "#2D72D2",
@@ -2259,14 +2542,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "roleAssignmentId",
+        "primaryKey": "entityId",
         "properties": {
-          "bondId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BondId",
-            "rid": "ri.WitnessRole.bondId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WitnessRole.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2291,6 +2574,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.WitnessRole.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.WitnessRole.entityId",
             "status": {
               "type": "active"
             },
@@ -2333,24 +2628,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasOrdering": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasOrdering",
-            "rid": "ri.WitnessRole.hasOrdering",
+            "displayName": "IsActive",
+            "rid": "ri.WitnessRole.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasRecompute": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "HasRecompute",
-            "rid": "ri.WitnessRole.hasRecompute",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WitnessRole.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WitnessRole.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2363,18 +2670,6 @@
             },
             "displayName": "RevokedAt",
             "rid": "ri.WitnessRole.revokedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "roleAssignmentId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RoleAssignmentId",
-            "rid": "ri.WitnessRole.roleAssignmentId",
             "status": {
               "type": "active"
             },
@@ -2432,57 +2727,179 @@
         },
         "rid": "ri.WitnessRole",
         "status": "ACTIVE",
-        "titleProperty": "roleAssignmentId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiWitnessEscrowGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "engiWitnessEscrowGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-witness-escrow-to-repository-anchor.WitnessBond",
+          "objectTypeApiName": "WitnessBond",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiWitnessEscrowDomainItems",
+          "cardinality": "MANY",
+          "displayName": "engiWitnessEscrowDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-witness-escrow-to-canonical-parent.WitnessBond",
+          "objectTypeApiName": "WitnessBond",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEngiWitnessEscrow",
-    "description": "Ontology for on-chain bond custody, role assignment, equivocation detection, and slashing of engi/L1 witnesses per ADR-2607994000.",
+    "description": "On-chain bond/slash custody ontology for engi/L1 witnesses covering permissionless staking, role bitmask governance, equivocation detection, arbiter-gated slashing, and unbonding lifecycle.",
     "displayName": "Engi Witness Escrow Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-engi-witness-escrow-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

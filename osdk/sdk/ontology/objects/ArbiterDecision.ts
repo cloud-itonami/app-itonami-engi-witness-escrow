@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EquivocationEvidence } from './EquivocationEvidence.js';
+import type { SlashDistribution } from './SlashDistribution.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +18,35 @@ import type {
 
 export namespace ArbiterDecision {
   export type PropertyKeys =
-    | 'arbiterDid'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
-    | 'decisionId'
-    | 'decisionType'
+    | 'decision'
     | 'egressPermitted'
+    | 'entityId'
+    | 'evidenceEntityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'justificationHash'
-    | 'targetWitnessDid'
+    | 'isExecuted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'slashAmount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'witnessDid';
 
   export interface Links {
-    readonly reviewedEvidences: EquivocationEvidence.ObjectSet;
+    readonly distributions: SlashDistribution.ObjectSet;
+    readonly supportingEvidence: $SingleLinkAccessor<EquivocationEvidence>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArbiterDid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly arbiterDid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,21 +62,27 @@ export namespace ArbiterDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'Decision'
      */
-    readonly decisionId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionType'
-     */
-    readonly decisionType: $PropType['string'] | undefined;
+    readonly decision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvidenceEntityId'
+     */
+    readonly evidenceEntityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +98,27 @@ export namespace ArbiterDecision {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IsExecuted'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly isExecuted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JustificationHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly justificationHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetWitnessDid'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetWitnessDid: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SlashAmount'
+     */
+    readonly slashAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -114,6 +131,12 @@ export namespace ArbiterDecision {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WitnessDid'
+     */
+    readonly witnessDid: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -135,16 +158,16 @@ export interface ArbiterDecision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ArbiterDecision';
-  primaryKeyApiName: 'decisionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ArbiterDecision.ObjectSet;
     props: ArbiterDecision.Props;
     linksType: ArbiterDecision.Links;
     strictProps: ArbiterDecision.StrictProps;
-    requiredProps: 'decisionId';
+    requiredProps: 'entityId';
     apiName: 'ArbiterDecision';
-    description: 'An arbiter-gated decision record authorizing or denying a slash or liveness-drop action.';
+    description: 'An arbiter-gated ruling on whether to execute slashing against a witness bond, per the ADR-2607994000 arbiter-gated equivocation slashing flow.';
     displayName: 'Arbiter Decision';
     icon: {
       type: 'blueprint';
@@ -153,24 +176,25 @@ export interface ArbiterDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewedEvidences: $ObjectMetadata.Link<EquivocationEvidence, true>;
+      distributions: $ObjectMetadata.Link<SlashDistribution, true>;
+      supportingEvidence: $ObjectMetadata.Link<EquivocationEvidence, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'decisionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArbiterDid'
+       *   display name: 'CanonicalTargetId'
        */
-      arbiterDid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +210,27 @@ export interface ArbiterDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'Decision'
        */
-      decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionType'
-       */
-      decisionType: $PropertyDef<'string', 'nullable', 'single'>;
+      decision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvidenceEntityId'
+       */
+      evidenceEntityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +246,27 @@ export interface ArbiterDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IsExecuted'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JustificationHash'
+       *   display name: 'OntologyVerificationState'
        */
-      justificationHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetWitnessDid'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetWitnessDid: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SlashAmount'
+       */
+      slashAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,10 +279,16 @@ export interface ArbiterDecision extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WitnessDid'
+       */
+      witnessDid: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ArbiterDecision';
     status: 'ACTIVE';
-    titleProperty: 'decisionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +298,7 @@ export const ArbiterDecision = {
   type: 'object',
   apiName: 'ArbiterDecision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'decisionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ArbiterDecision',

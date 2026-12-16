@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace detectEquivocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    blockNumber: {
-      displayName: 'BlockNumber';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    conflictingAttestationA: {
+      displayName: 'ConflictingAttestationA';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conflictingAttestationB: {
+      displayName: 'ConflictingAttestationB';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,16 +35,10 @@ export namespace detectEquivocation {
       nullable: false;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     detectedAt: {
       displayName: 'DetectedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -41,14 +47,14 @@ export namespace detectEquivocation {
       nullable: false;
       type: 'boolean';
     };
-    evidenceHash: {
-      displayName: 'EvidenceHash';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    evidenceId: {
-      displayName: 'EvidenceId';
+    evidenceDigest: {
+      displayName: 'EvidenceDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -71,6 +77,18 @@ export namespace detectEquivocation {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -92,28 +110,34 @@ export namespace detectEquivocation {
   };
 
   /**
-   * Records an equivocation detection event with cryptographic evidence hash.
+   * Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.
    */
   export interface Params {
-    readonly blockNumber?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conflictingAttestationA: ActionParam.PrimitiveType<'string'>;
+
+    readonly conflictingAttestationB?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly detectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceHash: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly evidenceId: ActionParam.PrimitiveType<'string'>;
+    readonly evidenceDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace detectEquivocation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records an equivocation detection event with cryptographic evidence hash.
+     * Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: detectEquivocation.Params,
@@ -140,22 +164,25 @@ export namespace detectEquivocation {
 }
 
 /**
- * Records an equivocation detection event with cryptographic evidence hash.
+ * Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [blockNumber]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conflictingAttestationA
+ * @param {ActionParam.PrimitiveType<"string">} [conflictingAttestationB]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [decisionId]
- * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [detectedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} evidenceHash
- * @param {ActionParam.PrimitiveType<"string">} evidenceId
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} evidenceDigest
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} witnessDid
@@ -163,7 +190,7 @@ export namespace detectEquivocation {
 export interface detectEquivocation extends ActionDefinition<detectEquivocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'detectEquivocation';
-    description: 'Records an equivocation detection event with cryptographic evidence hash.';
+    description: 'Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.';
     displayName: 'Detect Equivocation';
     modifiedEntities: {
       EquivocationEvidence: {

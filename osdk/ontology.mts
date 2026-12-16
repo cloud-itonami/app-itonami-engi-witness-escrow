@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-engi-witness-escrow under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,25 @@ export const objWitnessBond = defineObject({
   apiName: "WitnessBond",
   displayName: "Witness Bond",
   pluralDisplayName: "Witness Bonds",
-  description: "An on-chain bond record representing a witness's staked collateral in the escrow contract.",
-  primaryKeyPropertyApiName: "bondId",
-  titlePropertyApiName: "bondId",
+  description: "An on-chain collateral bond posted by a witness operator to participate in engi/L1 consensus. Bonds must meet or exceed minBond and are subject to an unbonding delay before withdra",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    bondId: str(),
+    entityId: str(),
     witnessDid: str(),
-    bondAmount: int(),
-    bondTimestamp: ts(),
+    bondAmount: dbl(),
+    minBondThreshold: dbl(),
+    bondedAt: ts(),
     unbondRequestedAt: ts(),
-    unbondAvailable: bool(),
-    isActive: bool(),
-    distributionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    unbondAvailableAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,23 +156,24 @@ export const objWitnessRole = defineObject({
   apiName: "WitnessRole",
   displayName: "Witness Role Assignment",
   pluralDisplayName: "Witness Role Assignments",
-  description: "A bitmask-based role assignment record for a witness, governing ordering and recompute permissions.",
-  primaryKeyPropertyApiName: "roleAssignmentId",
-  titlePropertyApiName: "roleAssignmentId",
+  description: "A bitmask record of operational roles granted to a witness, including ROLE_ORDERING and ROLE_RECOMPUTE per ADR-2607995000 §5 unified witness market.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    roleAssignmentId: str(),
+    entityId: str(),
     witnessDid: str(),
     roleMask: int(),
     grantedAt: ts(),
     revokedAt: ts(),
-    hasOrdering: bool(),
-    hasRecompute: bool(),
-    bondId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -136,47 +183,25 @@ export const objEquivocationEvidence = defineObject({
   apiName: "EquivocationEvidence",
   displayName: "Equivocation Evidence",
   pluralDisplayName: "Equivocation Evidences",
-  description: "An on-chain record of detected equivocation by a witness, including signed conflicting attestations.",
-  primaryKeyPropertyApiName: "evidenceId",
-  titlePropertyApiName: "evidenceId",
+  description: "A cryptographic proof of witness equivocation (conflicting L1 attestations) detected via detect-equivocation or verify-equivocation-evidence.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    evidenceId: str(),
+    entityId: str(),
     witnessDid: str(),
-    evidenceHash: str(),
+    evidenceDigest: str(),
+    conflictingAttestationA: str(),
+    conflictingAttestationB: str(),
     detectedAt: ts(),
     isVerified: bool(),
-    blockNumber: int(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSlashDistribution = defineObject({
-  apiName: "SlashDistribution",
-  displayName: "Slash Distribution",
-  pluralDisplayName: "Slash Distributions",
-  description: "A record of how slashed funds are split between burn-equivalent treasury and whistleblower reward.",
-  primaryKeyPropertyApiName: "distributionId",
-  titlePropertyApiName: "distributionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    distributionId: str(),
-    evidenceId: str(),
-    witnessDid: str(),
-    totalSlashed: int(),
-    treasuryAmount: int(),
-    whistleblowerAmount: int(),
-    whistleblowerDid: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -186,22 +211,53 @@ export const objArbiterDecision = defineObject({
   apiName: "ArbiterDecision",
   displayName: "Arbiter Decision",
   pluralDisplayName: "Arbiter Decisions",
-  description: "An arbiter-gated decision record authorizing or denying a slash or liveness-drop action.",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
+  description: "An arbiter-gated ruling on whether to execute slashing against a witness bond, per the ADR-2607994000 arbiter-gated equivocation slashing flow.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    decisionId: str(),
-    arbiterDid: str(),
-    targetWitnessDid: str(),
-    decisionType: str(),
-    isApproved: bool(),
+    entityId: str(),
+    witnessDid: str(),
+    evidenceEntityId: str(),
+    decision: str(),
+    slashAmount: dbl(),
     decidedAt: ts(),
-    justificationHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isExecuted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSlashDistribution = defineObject({
+  apiName: "SlashDistribution",
+  displayName: "Slash Distribution",
+  pluralDisplayName: "Slash Distributions",
+  description: "A record of how slashed collateral is split between a burn-equivalent treasury destination and a whistleblower reward, per the escrow contract's slash function.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    witnessDid: str(),
+    totalSlashed: dbl(),
+    treasuryAmount: dbl(),
+    whistleblowerAmount: dbl(),
+    whistleblowerDid: str(),
+    distributedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -211,29 +267,31 @@ export const objLivenessDrop = defineObject({
   apiName: "LivenessDrop",
   displayName: "Liveness Drop",
   pluralDisplayName: "Liveness Drops",
-  description: "A record of a witness being dropped from the active set due to liveness failure.",
-  primaryKeyPropertyApiName: "livenessDropId",
-  titlePropertyApiName: "livenessDropId",
+  description: "A record of a witness being dropped from the active set due to liveness failure, triggering automatic unbonding per the liveness-drop function.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    livenessDropId: str(),
+    entityId: str(),
     witnessDid: str(),
-    missedEpochs: int(),
+    missedEpoch: int(),
+    consecutiveMisses: int(),
     droppedAt: ts(),
-    bondForfeited: bool(),
-    forfeitedAmount: int(),
-    bondId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bondSlashed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBondAssignedRoles = defineLink({
-  apiName: "bondAssignedRoles",
+export const linkBondHoldsRole = defineLink({
+  apiName: "bondHoldsRole",
   one: {
     object: objWitnessBond,
     metadata: {
@@ -252,57 +310,80 @@ export const linkBondAssignedRoles = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "bondId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkEvidenceTriggeredSlash = defineLink({
-  apiName: "evidenceTriggeredSlash",
+export const linkEvidenceSupportsDecision = defineLink({
+  apiName: "evidenceSupportsDecision",
   one: {
     object: objEquivocationEvidence,
     metadata: {
-      apiName: "slashDistributions",
-      displayName: "slashDistributions",
-      pluralDisplayName: "slashDistributions",
+      apiName: "decisions",
+      displayName: "decisions",
+      pluralDisplayName: "decisions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objArbiterDecision,
+    metadata: {
+      apiName: "supportingEvidence",
+      displayName: "supportingEvidence",
+      pluralDisplayName: "supportingEvidence",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDecisionTriggersDistribution = defineLink({
+  apiName: "decisionTriggersDistribution",
+  one: {
+    object: objArbiterDecision,
+    metadata: {
+      apiName: "distributions",
+      displayName: "distributions",
+      pluralDisplayName: "distributions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSlashDistribution,
     metadata: {
-      apiName: "triggeringEvidence",
-      displayName: "triggeringEvidence",
-      pluralDisplayName: "triggeringEvidence",
+      apiName: "triggeringDecision",
+      displayName: "triggeringDecision",
+      pluralDisplayName: "triggeringDecision",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "evidenceId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkArbiterReviewedEvidence = defineLink({
-  apiName: "arbiterReviewedEvidence",
+export const linkBondAccusedByEvidence = defineLink({
+  apiName: "bondAccusedByEvidence",
   one: {
-    object: objArbiterDecision,
+    object: objWitnessBond,
     metadata: {
-      apiName: "reviewedEvidences",
-      displayName: "reviewedEvidences",
-      pluralDisplayName: "reviewedEvidences",
+      apiName: "evidenceRecords",
+      displayName: "evidenceRecords",
+      pluralDisplayName: "evidenceRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objEquivocationEvidence,
     metadata: {
-      apiName: "reviewingDecision",
-      displayName: "reviewingDecision",
-      pluralDisplayName: "reviewingDecision",
+      apiName: "accusedBond",
+      displayName: "accusedBond",
+      pluralDisplayName: "accusedBond",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "decisionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkBondSubjectToLiveness = defineLink({
-  apiName: "bondSubjectToLiveness",
+export const linkBondDroppedByLiveness = defineLink({
+  apiName: "bondDroppedByLiveness",
   one: {
     object: objWitnessBond,
     metadata: {
@@ -315,49 +396,72 @@ export const linkBondSubjectToLiveness = defineLink({
   toMany: {
     object: objLivenessDrop,
     metadata: {
-      apiName: "bondRecord",
-      displayName: "bondRecord",
-      pluralDisplayName: "bondRecord",
+      apiName: "droppedBond",
+      displayName: "droppedBond",
+      pluralDisplayName: "droppedBond",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "bondId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSlashTargetedWitness = defineLink({
-  apiName: "slashTargetedWitness",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "engiWitnessEscrowToRepositoryAnchor",
   one: {
-    object: objSlashDistribution,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "targetBond",
-      displayName: "targetBond",
-      pluralDisplayName: "targetBond",
+      apiName: "engiWitnessEscrowGovernedRecords",
+      displayName: "engiWitnessEscrowGovernedRecords",
+      pluralDisplayName: "engiWitnessEscrowGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWitnessBond,
     metadata: {
-      apiName: "slashDistributions",
-      displayName: "slashDistributions",
-      pluralDisplayName: "slashDistributions",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "distributionId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "engiWitnessEscrowToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "engiWitnessEscrowDomainItems",
+      displayName: "engiWitnessEscrowDomainItems",
+      pluralDisplayName: "engiWitnessEscrowDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWitnessBond,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterWitnessBond = defineCreateObjectAction({
   objectType: objWitnessBond,
   apiName: "register-witness-bond",
   displayName: "Register Witness Bond",
-  description: "Creates a new WitnessBond record when a witness stakes collateral meeting the minBond threshold.",
+  description: "Posts a new collateral bond for a witness operator, enforcing minBond threshold and creating the initial WitnessRole assignment with default role mask.",
   status: "active",
   parameterConfiguration: {
-    bondId: reqStr(),
+    entityId: reqStr(),
     witnessDid: reqStr(),
-    bondAmount: reqInt(),
-    bondTimestamp: reqTs(),
+    bondAmount: reqDbl(),
+    minBondThreshold: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -370,10 +474,10 @@ export const actionGrantWitnessRole = defineCreateObjectAction({
   objectType: objWitnessRole,
   apiName: "grant-witness-role",
   displayName: "Grant Witness Role",
-  description: "Assigns a role bitmask (ORDERING/RECOMPUTE) to a witness based on governance vote.",
+  description: "Grants or updates a role bitmask (ROLE_ORDERING, ROLE_RECOMPUTE) to an active witness bond holder per the unified witness market governance.",
   status: "active",
   parameterConfiguration: {
-    roleAssignmentId: reqStr(),
+    entityId: reqStr(),
     witnessDid: reqStr(),
     roleMask: reqInt(),
     grantedAt: reqTs(),
@@ -389,13 +493,13 @@ export const actionDetectEquivocation = defineCreateObjectAction({
   objectType: objEquivocationEvidence,
   apiName: "detect-equivocation",
   displayName: "Detect Equivocation",
-  description: "Records an equivocation detection event with cryptographic evidence hash.",
+  description: "Records a detected equivocation event by comparing conflicting L1 attestations and computing the evidence digest for on-chain verification.",
   status: "active",
   parameterConfiguration: {
-    evidenceId: reqStr(),
+    entityId: reqStr(),
     witnessDid: reqStr(),
-    evidenceHash: reqStr(),
-    detectedAt: reqTs(),
+    evidenceDigest: reqStr(),
+    conflictingAttestationA: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -408,32 +512,13 @@ export const actionExecuteSlash = defineCreateObjectAction({
   objectType: objSlashDistribution,
   apiName: "execute-slash",
   displayName: "Execute Slash",
-  description: "Executes the arbiter-approved slash, distributing funds between treasury and whistleblower.",
+  description: "Executes arbiter-approved slashing by splitting the slashed collateral between the burn-equivalent treasury and the whistleblower reward address.",
   status: "active",
   parameterConfiguration: {
-    distributionId: reqStr(),
-    evidenceId: reqStr(),
+    entityId: reqStr(),
     witnessDid: reqStr(),
-    totalSlashed: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRequestUnbond = defineCreateObjectAction({
-  objectType: objWitnessBond,
-  apiName: "request-unbond",
-  displayName: "Request Unbond",
-  description: "Initiates the unbonding delay period for a witness's bonded collateral.",
-  status: "active",
-  parameterConfiguration: {
-    bondId: reqStr(),
-    witnessDid: reqStr(),
-    bondAmount: reqInt(),
-    bondTimestamp: reqTs(),
+    totalSlashed: reqDbl(),
+    treasuryAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -446,13 +531,32 @@ export const actionRecordLivenessDrop = defineCreateObjectAction({
   objectType: objLivenessDrop,
   apiName: "record-liveness-drop",
   displayName: "Record Liveness Drop",
-  description: "Records a witness being dropped from the active set due to consecutive missed epochs.",
+  description: "Records a witness being dropped from the active set due to consecutive missed epochs, triggering the unbonding lifecycle.",
   status: "active",
   parameterConfiguration: {
-    livenessDropId: reqStr(),
+    entityId: reqStr(),
     witnessDid: reqStr(),
-    missedEpochs: reqInt(),
-    droppedAt: reqTs(),
+    missedEpoch: reqInt(),
+    consecutiveMisses: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRequestUnbond = defineCreateObjectAction({
+  objectType: objWitnessBond,
+  apiName: "request-unbond",
+  displayName: "Request Unbond",
+  description: "Initiates the unbonding delay for an active witness bond, setting the unbondAvailableAt timestamp per the contract's unbonding period.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    witnessDid: reqStr(),
+    bondAmount: reqDbl(),
+    minBondThreshold: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
